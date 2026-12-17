@@ -1,0 +1,522 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="IMG/logo%20Holycity.jpg">
+<title>Invoice generator Holycity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: editor column (form) beside a live A4 sheet; stacks on phones. The sheet itself is always paper-white. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --line:#d7dde4; --fg:#18222e; --muted:#5d6b7a;
+  --ink:#17324d; --accent:#c4245c; --accent-soft:#fbe7ee; --ok:#1f7a4d; --ok-soft:#e2f3ea; --warn:#a35a00; --warn-soft:#fdf0dc;
+  --field:#f7f9fb; --focus:#2f6fb0;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161d; --panel:#18212b; --line:#2b3744; --fg:#e6ecf2; --muted:#9aa8b6;
+  --ink:#9cc3ea; --accent:#f06a97; --accent-soft:#3a1a27; --ok:#5fd39a; --ok-soft:#163327; --warn:#f0b35a; --warn-soft:#3a2a12;
+  --field:#121a22; --focus:#6aa8e8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161d; --panel:#18212b; --line:#2b3744; --fg:#e6ecf2; --muted:#9aa8b6;
+  --ink:#9cc3ea; --accent:#f06a97; --accent-soft:#3a1a27; --ok:#5fd39a; --ok-soft:#163327; --warn:#f0b35a; --warn-soft:#3a2a12;
+  --field:#121a22; --focus:#6aa8e8; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.45}
+.wrap{max-width:1440px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
+header.top h1{font-family:var(--display);font-weight:800;font-size:1.5rem;margin:0;color:var(--fg);letter-spacing:-.01em}
+header.top p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:8px 14px;font-weight:600;font-size:.86rem}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button[disabled]{opacity:.55;cursor:progress}
+
+.grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.editor{display:flex;flex-direction:column;gap:14px;min-width:0}
+details.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .hint{font-weight:500;color:var(--muted);font-size:.8rem;text-align:right}
+details.sec>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin-left:4px;transition:transform .15s}
+details.sec[open]>summary::after{transform:rotate(-135deg)}
+.body{padding:2px 16px 16px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:420px){.row,.row3{grid-template-columns:1fr}}
+label{display:grid;gap:4px;font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;min-width:0}
+input,select,textarea{font:inherit;font-size:.92rem;text-transform:none;letter-spacing:0;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:60px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+.item{border:1px solid var(--line);border-radius:9px;padding:10px;display:grid;gap:8px;background:var(--field)}
+.item input{background:var(--panel)}
+.item-top{display:flex;gap:8px;align-items:center}
+.item-top .idx{font-weight:700;color:var(--muted);font-size:.8rem;width:18px;flex:none}
+.item-top input{flex:1}
+.item-bottom{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center}
+.item-bottom .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:96px;text-align:right}
+.x{border:none;background:none;color:var(--muted);padding:4px 6px;font-size:1.1rem;line-height:1}
+.x:hover{color:var(--accent)}
+.add{border-style:dashed;width:100%}
+
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--field)}
+.seg button{flex:1;border:none;border-radius:0;background:transparent;color:var(--muted);padding:8px 6px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg);font-weight:500}
+.check input{width:18px;height:18px}
+
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.summary div{display:flex;justify-content:space-between;gap:10px}
+.summary .big{font-weight:800;font-size:1.05rem;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.summary .big span:last-child{color:var(--accent)}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:99px;text-transform:uppercase}
+.pill.unpaid{background:var(--warn-soft);color:var(--warn)}
+.pill.dp{background:var(--accent-soft);color:var(--accent)}
+.pill.paid{background:var(--ok-soft);color:var(--ok)}
+
+.preview-col{min-width:0;position:sticky;top:max(12px, env(safe-area-inset-top, 0px))}
+@media (max-width:980px){.preview-col{position:static}}
+.preview-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--muted);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.stage{width:100%;overflow:hidden}
+.scale{transform-origin:top left}
+.sigrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sigprev{width:110px;height:80px;border:1px dashed var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#8a95a1}
+.sigprev img{max-width:100%;max-height:100%}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:.88rem;z-index:20;max-width:calc(100% - 32px)}
+
+/* ===== The paper: fixed light palette, A4 at 96dpi ===== */
+.paper{color-scheme:light;width:794px;min-height:1123px;background:#fff;color:#1b2430;font-family:var(--body);font-size:13px;line-height:1.5;padding:56px 60px 48px;box-shadow:0 1px 3px rgba(20,30,45,.12),0 12px 40px rgba(20,30,45,.12);position:relative;display:flex;flex-direction:column}
+.p-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.p-logo{display:block;max-width:200px;max-height:72px;margin-bottom:10px}
+.p-brand .nm{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.01em;color:#17324d;line-height:1.1}
+.p-brand .meta{color:#5a6775;font-size:12px;margin-top:6px;white-space:pre-line}
+.p-title{text-align:right}
+.p-title .word{font-family:var(--display);font-weight:800;font-size:38px;letter-spacing:.06em;color:#17324d;line-height:1}
+.p-title table{margin-left:auto;margin-top:10px;border-collapse:collapse;font-size:12px}
+.p-title td{padding:1px 0 1px 14px;text-align:right;white-space:nowrap;color:#1b2430}
+.p-title td:first-child{color:#6b7785}
+.p-title td:last-child{font-weight:600}
+.cmyk{display:flex;height:5px;margin:22px 0 26px}
+.cmyk i{flex:1}
+.p-parties{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:26px}
+.p-parties h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#c4245c}
+.p-parties .who{font-weight:700;font-size:14px}
+.p-parties .sub{color:#4b5765;white-space:pre-line}
+table.items{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px;color:#1b2430;font-family:var(--body)}
+table.items td{color:#1b2430;font-size:13px}
+table.items td:nth-child(2){font-weight:500;color:#17324d}
+.p-title table{font-family:var(--body);color:#1b2430}
+table.items th{background:#17324d;color:#fff;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;text-align:left}
+table.items th.r,table.items td.r{text-align:right}
+table.items th.c,table.items td.c{text-align:center}
+table.items td{padding:9px 10px;border-bottom:1px solid #e3e8ee;vertical-align:top}
+table.items tr:nth-child(even) td{background:#f7f9fb}
+.p-foot{display:grid;grid-template-columns:1fr 310px;gap:28px;margin-top:20px;align-items:start}
+.totals{font-variant-numeric:tabular-nums;color:#1b2430}
+.totals div{display:flex;justify-content:space-between;padding:5px 0;gap:12px}
+.totals .muted{color:#5a6775}
+.totals .grand{border-top:2px solid #17324d;margin-top:4px;padding-top:9px;font-weight:700;font-size:14px}
+.totals .dp{color:#1f7a4d}
+.totals .due{background:#17324d;color:#fff;padding:11px 12px;margin-top:8px;border-radius:4px;font-weight:700;font-size:15px}
+.totals .due.paid{background:#1f7a4d}
+.terbilang{font-size:11.5px;font-style:italic;color:#4b5765;margin-top:8px;text-align:right}
+.notes h4,.payto h4{margin:0 0 5px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#c4245c}
+.notes p{margin:0;color:#3d4955;white-space:pre-line}
+.payto{border:1px solid #e3e8ee;border-radius:4px;padding:12px 14px;margin-bottom:16px}
+.payto .bank{font-weight:700;font-size:14px;letter-spacing:.02em}
+.payto .acc{font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;color:#17324d;letter-spacing:.04em}
+.sign{margin-top:auto;padding-top:40px;display:flex;justify-content:flex-end}
+.sign .box{text-align:center;min-width:200px}
+.sign .space{height:110px;margin-top:6px;display:flex;align-items:flex-end;justify-content:center}
+.sign .space img{max-height:110px;max-width:180px;margin-bottom:-10px}
+.sign .nm{font-weight:700;border-top:1px solid #1b2430;padding-top:4px}
+.thanks{text-align:center;color:#8a95a1;font-size:11px;margin-top:28px;border-top:1px solid #eef1f4;padding-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Invoice generator</h1>
+      <p>Isi data di kiri, pratinjau berubah otomatis. Tanpa pajak, dengan uang muka (DP).</p>
+    </div>
+    <div class="actions">
+      <button id="btnNew" type="button">Invoice baru</button>
+      <button id="btnPng" type="button">Unduh PNG</button>
+      <button id="btnPdf" type="button" class="primary">Unduh PDF</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="editor">
+
+      <details class="sec" open>
+        <summary>Invoice <span class="hint" id="hInv"></span></summary>
+        <div class="body">
+          <label>Nomor invoice<input id="invNo"></label>
+          <div class="row">
+            <label>Tanggal<input id="invDate" type="date"></label>
+            <label>Jatuh tempo<input id="dueDate" type="date"></label>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary>Pelanggan <span class="hint" id="hCli"></span></summary>
+        <div class="body">
+          <div class="row">
+            <label>Nama<input id="cliName"></label>
+            <label>No. HP / WA<input id="cliPhone" inputmode="tel"></label>
+          </div>
+          <label>Alamat / instansi (opsional)<textarea id="cliAddr" rows="2"></textarea></label>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary>Daftar pesanan <span class="hint" id="hItems"></span></summary>
+        <div class="body">
+          <div id="items" style="display:grid;gap:8px"></div>
+          <button id="addItem" type="button" class="add">+ Tambah baris</button>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary>Diskon &amp; biaya lain <span class="hint">opsional</span></summary>
+        <div class="body">
+          <div class="row">
+            <label>Diskon (Rp)<input id="discount" class="num money" inputmode="numeric"></label>
+            <label>Ongkir / biaya lain (Rp)<input id="extra" class="num money" inputmode="numeric"></label>
+          </div>
+          <label>Keterangan biaya lain<input id="extraLabel" placeholder="Ongkos kirim"></label>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary>Down payment (DP) <span class="hint" id="hDp"></span></summary>
+        <div class="body">
+          <div class="seg" role="group" aria-label="Jenis DP">
+            <button type="button" id="dpModeNom" aria-pressed="true">Nominal (Rp)</button>
+            <button type="button" id="dpModePct" aria-pressed="false">Persen (%)</button>
+          </div>
+          <div class="row">
+            <label><span id="dpValLabel">Jumlah DP (Rp)</span><input id="dpVal" class="num" inputmode="decimal"></label>
+            <label>Tanggal DP<input id="dpDate" type="date"></label>
+          </div>
+          <div class="row3" id="dpQuick">
+            <button type="button" data-pct="30">DP 30%</button>
+            <button type="button" data-pct="50">DP 50%</button>
+            <button type="button" data-pct="0">Tanpa DP</button>
+          </div>
+          <label class="check"><input type="checkbox" id="paidOff"> Pelunasan sudah diterima (tandai LUNAS)</label>
+        </div>
+      </details>
+
+      <details class="sec">
+        <summary>Data usaha &amp; rekening <span class="hint" id="hBiz"></span></summary>
+        <div class="body">
+          <label>Nama usaha<input id="bizName"></label>
+          <label>Alamat<input id="bizAddr"></label>
+          <div class="row">
+            <label>Email<input id="bizEmail" type="email"></label>
+            <label>Telepon<input id="bizPhone" inputmode="tel"></label>
+          </div>
+          <div class="row3">
+            <label>Bank<input id="bank"></label>
+            <label style="grid-column:span 2">No. rekening<input id="accNo" inputmode="numeric"></label>
+          </div>
+          <div class="row">
+            <label>Atas nama<input id="accName"></label>
+            <label>Penandatangan<input id="signer"></label>
+          </div>
+          <div class="sigrow">
+            <div class="sigprev" id="sigPrev"></div>
+            <div style="display:grid;gap:6px">
+              <label for="sigFile" style="margin:0">Tanda tangan</label>
+              <div class="actions"><button type="button" id="sigPick">Ganti gambar</button><button type="button" id="sigDel">Hapus</button><button type="button" id="sigReset">Pakai bawaan</button></div>
+              <input type="file" id="sigFile" accept="image/*" hidden>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary>Catatan <span class="hint">tampil di invoice</span></summary>
+        <div class="body">
+          <label>Catatan<textarea id="notes" rows="3"></textarea></label>
+        </div>
+      </details>
+
+      <div class="summary" id="sideSummary"></div>
+    </div>
+
+    <div class="preview-col">
+      <div class="preview-label"><span>Pratinjau A4</span><span id="statusPill"></span></div>
+      <div class="stage" id="stage"><div class="scale" id="scale"><div class="paper" id="paper"></div></div></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+const KEY='holycity-invoice-v1';
+const iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const today=()=>iso(new Date());
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)};
+
+/* aset: nama folder & file harus sama persis, termasuk huruf besar/kecil */
+const LOGO='IMG/logo%20Holycity.jpg';
+const SIG='IMG/ttd.png';
+const validSig=v=>v===SIG||String(v||'').startsWith('data:image/');
+const DEFAULT={
+  invNo:'INV-234/XI/2026', invDate:'2026-11-21', dueDate:'2026-12-05',
+  cliName:'Ibu Lisa', cliPhone:'+62 813-2000-4000', cliAddr:'Karang Taruna',
+  items:[
+    {d:'Polo Shirt Panjang uk Standar',q:5,p:70000},
+    {d:'Polo Shirt Panjang uk Besar',q:5,p:80000},
+    {d:'Polo Shirt Pendek uk Standar',q:11,p:65000},
+    {d:'Polo Shirt Pendek uk Besar',q:2,p:75000}
+  ],
+  discount:0, extra:0, extraLabel:'Ongkos kirim',
+  dpMode:'nom', dpVal:800000, dpDate:'2026-11-21', paidOff:false,
+  bizName:'HOLYCITY PRINTING', bizAddr:'Cibunut Utara No. 22/34A RT 08/06, Bandung',
+  bizEmail:'holycityprintingbandung@gmail.com', bizPhone:'0857-2492-2172',
+  bank:'BCA', accNo:'1560054595', accName:'Reza Respati Pramaditha', signer:'Reza Respati P',
+  sig:SIG,
+  notes:'Pembayaran DP sebagai tanda jadi pesanan. Pelunasan dilakukan saat barang diambil/dikirim.\nMohon kirim bukti transfer via WhatsApp.'
+};
+
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!Array.isArray(S.items))S=JSON.parse(JSON.stringify(DEFAULT));
+if(!('sig' in S))S.sig=SIG;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp '+Math.round(n||0).toLocaleString('id-ID');
+const digits=v=>{const n=parseInt(String(v).replace(/\D/g,''),10);return isNaN(n)?0:n};
+const fmtDate=d=>{if(!d)return '-';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
+
+function terbilang(n){
+  n=Math.floor(n);
+  const a=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+  function t(x){
+    if(x<12)return a[x];
+    if(x<20)return t(x-10)+' belas';
+    if(x<100)return t(Math.floor(x/10))+' puluh'+(x%10?' '+t(x%10):'');
+    if(x<200)return 'seratus'+(x-100?' '+t(x-100):'');
+    if(x<1000)return t(Math.floor(x/100))+' ratus'+(x%100?' '+t(x%100):'');
+    if(x<2000)return 'seribu'+(x-1000?' '+t(x-1000):'');
+    if(x<1e6)return t(Math.floor(x/1000))+' ribu'+(x%1000?' '+t(x%1000):'');
+    if(x<1e9)return t(Math.floor(x/1e6))+' juta'+(x%1e6?' '+t(x%1e6):'');
+    if(x<1e12)return t(Math.floor(x/1e9))+' miliar'+(x%1e9?' '+t(x%1e9):'');
+    return t(Math.floor(x/1e12))+' triliun'+(x%1e12?' '+t(x%1e12):'');
+  }
+  if(n===0)return 'nol rupiah';
+  const s=t(n)+' rupiah';return s.charAt(0).toUpperCase()+s.slice(1);
+}
+
+function calc(){
+  const sub=S.items.reduce((s,i)=>s+(+i.q||0)*(+i.p||0),0);
+  const disc=Math.min(+S.discount||0,sub);
+  const extra=+S.extra||0;
+  const total=Math.max(0,sub-disc+extra);
+  let dp=S.dpMode==='pct'?Math.round(total*(Math.min(+S.dpVal||0,100))/100):(+S.dpVal||0);
+  dp=Math.min(dp,total);
+  const paid=S.paidOff;
+  const sisa=paid?0:total-dp;
+  const status=paid||(total>0&&sisa<=0)?'paid':dp>0?'dp':'unpaid';
+  return {sub,disc,extra,total,dp,sisa,status};
+}
+const STATUS={paid:['LUNAS','paid'],dp:['DP DITERIMA','dp'],unpaid:['BELUM DIBAYAR','unpaid']};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- form binding ---------- */
+const TEXT=['invNo','invDate','dueDate','cliName','cliPhone','cliAddr','extraLabel','dpDate','bizName','bizAddr','bizEmail','bizPhone','bank','accNo','accName','signer','notes'];
+TEXT.forEach(k=>{const el=$(k);el.value=S[k]??'';el.addEventListener('input',()=>{S[k]=el.value;update()})});
+['discount','extra'].forEach(k=>{const el=$(k);el.value=S[k]?(+S[k]).toLocaleString('id-ID'):'';
+  el.addEventListener('input',()=>{S[k]=digits(el.value);update()});
+  el.addEventListener('blur',()=>{el.value=S[k]?S[k].toLocaleString('id-ID'):''});});
+const dpEl=$('dpVal');
+function syncDpField(){
+  $('dpModeNom').setAttribute('aria-pressed',S.dpMode==='nom');
+  $('dpModePct').setAttribute('aria-pressed',S.dpMode==='pct');
+  $('dpValLabel').textContent=S.dpMode==='pct'?'Persentase DP (%)':'Jumlah DP (Rp)';
+  dpEl.value=S.dpVal?(S.dpMode==='pct'?S.dpVal:(+S.dpVal).toLocaleString('id-ID')):'';
+}
+dpEl.addEventListener('input',()=>{S.dpVal=S.dpMode==='pct'?Math.min(100,parseFloat(dpEl.value.replace(',','.'))||0):digits(dpEl.value);update()});
+dpEl.addEventListener('blur',syncDpField);
+$('dpModeNom').onclick=()=>{if(S.dpMode==='nom')return;const c=calc();S.dpMode='nom';S.dpVal=c.dp;syncDpField();update()};
+$('dpModePct').onclick=()=>{if(S.dpMode==='pct')return;const c=calc();S.dpMode='pct';S.dpVal=c.total?Math.round(c.dp/c.total*1000)/10:0;syncDpField();update()};
+document.querySelectorAll('#dpQuick button').forEach(b=>b.onclick=()=>{S.dpMode='pct';S.dpVal=+b.dataset.pct;if(S.dpVal&&!S.dpDate)S.dpDate=today(),$('dpDate').value=S.dpDate;syncDpField();update()});
+$('paidOff').checked=!!S.paidOff;
+$('paidOff').onchange=e=>{S.paidOff=e.target.checked;update()};
+syncDpField();
+
+function renderItems(){
+  const box=$('items');box.innerHTML='';
+  S.items.forEach((it,i)=>{
+    const d=document.createElement('div');d.className='item';
+    d.innerHTML=`<div class="item-top"><span class="idx">${i+1}</span><input id="it-d-${i}" placeholder="Deskripsi barang / jasa" aria-label="Deskripsi baris ${i+1}"><button type="button" class="x" aria-label="Hapus baris ${i+1}" title="Hapus">✕</button></div>
+    <div class="item-bottom"><input id="it-q-${i}" class="num" inputmode="numeric" aria-label="Qty" placeholder="Qty"><input id="it-p-${i}" class="num" inputmode="numeric" aria-label="Harga satuan" placeholder="Harga satuan"><span class="amt" id="it-a-${i}"></span></div>`;
+    box.appendChild(d);
+    const D=d.querySelector('#it-d-'+i),Q=d.querySelector('#it-q-'+i),P=d.querySelector('#it-p-'+i);
+    D.value=it.d;Q.value=it.q||'';P.value=it.p?(+it.p).toLocaleString('id-ID'):'';
+    D.oninput=()=>{it.d=D.value;update()};
+    Q.oninput=()=>{it.q=digits(Q.value);update()};
+    P.oninput=()=>{it.p=digits(P.value);update()};
+    P.onblur=()=>{P.value=it.p?it.p.toLocaleString('id-ID'):''};
+    d.querySelector('.x').onclick=()=>{S.items.splice(i,1);if(!S.items.length)S.items.push({d:'',q:1,p:0});renderItems();update()};
+  });
+}
+$('addItem').onclick=()=>{S.items.push({d:'',q:1,p:0});renderItems();update();$('it-d-'+(S.items.length-1)).focus()};
+
+/* ---------- preview ---------- */
+function renderPaper(c){
+  const meta=[S.bizAddr,[S.bizEmail,S.bizPhone].filter(Boolean).join('  ·  ')].filter(Boolean).join('\n');
+  const rows=S.items.filter(i=>i.d||i.p).map((i,n)=>`<tr><td class="c">${n+1}</td><td>${esc(i.d)}</td><td class="c">${i.q||0}</td><td class="r">${rp(i.p)}</td><td class="r">${rp((i.q||0)*(i.p||0))}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:#8a95a1">Belum ada pesanan</td></tr>';
+  const dpLabel=S.dpMode==='pct'&&S.dpVal?`Uang muka / DP (${String(S.dpVal).replace('.',',')}%)`:'Uang muka / DP';
+  $('paper').innerHTML=`
+  <div class="p-head">
+    <div class="p-brand"><img class="p-logo" src="${LOGO}" alt="Logo"><div class="nm">${esc(S.bizName)}</div><div class="meta">${esc(meta)}</div></div>
+    <div class="p-title"><div class="word">INVOICE</div>
+      <table><tr><td>No.</td><td>${esc(S.invNo)}</td></tr><tr><td>Tanggal</td><td>${fmtDate(S.invDate)}</td></tr>${S.dueDate?`<tr><td>Jatuh tempo</td><td>${fmtDate(S.dueDate)}</td></tr>`:''}</table>
+    </div>
+  </div>
+  <div class="cmyk"><i style="background:#00a3d9"></i><i style="background:#d6237a"></i><i style="background:#f5d000"></i><i style="background:#17324d"></i></div>
+  <div class="p-parties">
+    <div><h4>Ditagihkan kepada</h4><div class="who">${esc(S.cliName)||'-'}</div><div class="sub">${esc([S.cliPhone,S.cliAddr].filter(Boolean).join('\n'))}</div></div>
+    <div><h4>Dari</h4><div class="who">${esc(S.bizName)}</div><div class="sub">${esc(S.signer)}</div></div>
+  </div>
+  <table class="items"><thead><tr><th class="c" style="width:44px">No</th><th>Deskripsi</th><th class="c" style="width:60px">Qty</th><th class="r" style="width:130px">Harga satuan</th><th class="r" style="width:140px">Jumlah</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="p-foot">
+    <div>
+      <div class="payto"><h4>Pembayaran ditransfer ke</h4><div class="bank">${esc(S.bank)}</div><div class="acc">${esc(S.accNo)}</div><div>a.n. ${esc(S.accName)}</div></div>
+      ${S.notes?`<div class="notes"><h4>Catatan</h4><p>${esc(S.notes)}</p></div>`:''}
+    </div>
+    <div class="totals">
+      <div><span class="muted">Subtotal</span><span>${rp(c.sub)}</span></div>
+      ${c.disc?`<div><span class="muted">Diskon</span><span>− ${rp(c.disc)}</span></div>`:''}
+      ${c.extra?`<div><span class="muted">${esc(S.extraLabel||'Biaya lain')}</span><span>${rp(c.extra)}</span></div>`:''}
+      <div class="grand"><span>Total</span><span>${rp(c.total)}</span></div>
+      ${c.dp?`<div class="dp"><span>${dpLabel}${S.dpDate?`<br><small style="color:#6b7785">dibayar ${fmtDate(S.dpDate)}</small>`:''}</span><span>− ${rp(c.dp)}</span></div>`:''}
+      ${S.paidOff&&c.total-c.dp>0?`<div class="dp"><span>Pelunasan</span><span>− ${rp(c.total-c.dp)}</span></div>`:''}
+      <div class="due ${c.status==='paid'?'paid':''}" style="display:flex;justify-content:space-between"><span>${c.status==='paid'?'Status':'Sisa pelunasan'}</span><span>${c.status==='paid'?'LUNAS':rp(c.sisa)}</span></div>
+      ${c.status!=='paid'?`<div class="terbilang">Terbilang: ${terbilang(c.sisa)}</div>`:''}
+    </div>
+  </div>
+  <div class="sign"><div class="box"><div>Hormat kami,</div><div style="font-weight:600">${esc(S.bizName)}</div><div class="space">${validSig(S.sig)?`<img src="${esc(S.sig)}" alt="Tanda tangan">`:''}</div><div class="nm">${esc(S.signer)}</div></div></div>
+  <div class="thanks">Terima kasih atas kepercayaan Anda.</div>`;
+}
+
+function update(){
+  const c=calc();
+  renderPaper(c);
+  S.items.forEach((it,i)=>{const a=$('it-a-'+i);if(a)a.textContent=rp((it.q||0)*(it.p||0))});
+  const [stTxt,stCls]=STATUS[c.status];
+  $('statusPill').innerHTML=`<span class="pill ${stCls}">${stTxt}</span>`;
+  $('hInv').textContent=S.invNo;
+  $('hCli').textContent=S.cliName;
+  $('hItems').textContent=S.items.length+' baris · '+rp(c.sub);
+  $('hDp').textContent=c.dp?rp(c.dp):'belum ada';
+  $('hBiz').textContent=S.bizName;
+  const sp=$('sigPrev');sp.textContent='';if(validSig(S.sig)){const im=new Image();im.src=S.sig;im.alt='Tanda tangan';sp.appendChild(im)}else sp.textContent='Tanpa tanda tangan';
+  $('sideSummary').innerHTML=`<div><span>Subtotal</span><span>${rp(c.sub)}</span></div>${c.disc?`<div><span>Diskon</span><span>− ${rp(c.disc)}</span></div>`:''}${c.extra?`<div><span>${esc(S.extraLabel||'Biaya lain')}</span><span>${rp(c.extra)}</span></div>`:''}<div><span>Total</span><span>${rp(c.total)}</span></div><div><span>DP</span><span>− ${rp(c.dp)}</span></div><div class="big"><span>Sisa pelunasan</span><span>${rp(c.sisa)}</span></div>`;
+  fit();save();
+}
+
+/* scale A4 sheet to column */
+function fit(){
+  const w=$('stage').clientWidth, s=Math.min(1,w/794), p=$('paper');
+  $('scale').style.transform=`scale(${s})`;
+  $('stage').style.height=(p.offsetHeight*s)+'px';
+}
+window.addEventListener('resize',fit);
+$('paper').addEventListener('load',fit,true);
+
+/* signature upload: whiten-to-transparent, downscale */
+$('sigPick').onclick=()=>$('sigFile').click();
+$('sigDel').onclick=()=>{S.sig='';update()};
+$('sigReset').onclick=()=>{S.sig=SIG;update()};
+$('sigFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,500/Math.max(im.width,im.height));
+    const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+    for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;const al=l>200?0:l<90?255:Math.round((200-l)/110*255);a[i+3]=Math.min(a[i+3],al)}
+    x.putImageData(d,0,0);S.sig=c.toDataURL('image/png');update();toast('Tanda tangan diperbarui')};im.src=r.result};
+  r.readAsDataURL(f);e.target.value=''};
+
+/* new invoice */
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+$('btnNew').onclick=()=>{
+  const m=/^(\D*)(\d+)/.exec(S.invNo||'');
+  const n=m?(+m[2]+1):1, pre=m?m[1]:'INV-';
+  const d=new Date();
+  S.invNo=`${pre}${n}/${ROMAN[d.getMonth()]}/${d.getFullYear()}`;
+  S.invDate=today();S.dueDate=addDays(S.invDate,14);
+  S.cliName='';S.cliPhone='';S.cliAddr='';S.items=[{d:'',q:1,p:0}];
+  S.discount=0;S.extra=0;S.dpMode='pct';S.dpVal=50;S.dpDate='';S.paidOff=false;
+  TEXT.forEach(k=>$(k).value=S[k]??'');$('discount').value='';$('extra').value='';$('paidOff').checked=false;
+  syncDpField();renderItems();update();toast('Invoice baru dibuat: '+S.invNo);$('cliName').focus();
+};
+
+/* export */
+let dl=null;
+const fileBase=()=>('Invoice '+(S.invNo||'')+' '+(S.cliName||'')).replace(/[^\p{L}\p{N} ._-]+/gu,'-').replace(/\s+/g,' ').trim();
+async function capture(){
+  const p=$('paper');
+  await Promise.all([...p.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
+  return html2canvas(p,{scale:2,backgroundColor:'#ffffff',width:794,height:p.offsetHeight,windowWidth:1200,
+    onclone:doc=>{doc.documentElement.setAttribute('data-theme','light');doc.getElementById('scale').style.transform='none';const pp=doc.getElementById('paper');pp.style.boxShadow='none'}});
+}
+async function doExport(kind,btn){
+  if(!window.html2canvas||!window.jspdf){toast('Pustaka ekspor belum termuat. Coba lagi sebentar.');return}
+  const label=btn.textContent;btn.disabled=true;btn.textContent='Menyiapkan…';
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const cv=await capture();
+    let blob,name;
+    if(kind==='png'){
+      blob=await new Promise(r=>cv.toBlob(r,'image/png'));name=fileBase()+'.png';
+    }else{
+      const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
+      const pw=210,ph=297,ih=cv.height*pw/cv.width;
+      const img=cv.toDataURL('image/jpeg',0.95);
+      let y=0;pdf.addImage(img,'JPEG',0,0,pw,ih);
+      while(ih+y>ph+1){y-=ph;pdf.addPage();pdf.addImage(img,'JPEG',0,y,pw,ih)}
+      blob=pdf.output('blob');name=fileBase()+'.pdf';
+    }
+    if(!dl&&window.claude){toast('Unduhan tidak tersedia di tampilan ini. Buka halaman di claude.ai atau pakai file HTML-nya.');return}
+    if(dl){const r=await dl.save({filename:name,data:blob});if(r&&r.status==='saved')toast('Tersimpan: '+name)}
+    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Mengunduh: '+name)}
+  }catch(e){
+    const code=e&&e.code;
+    if(code==='declined')toast('Unduhan dibatalkan.');
+    else if(code==='rate_limited')toast('Tunggu sebentar, lalu coba lagi.');
+    else if(code==='host_unavailable')toast('Aplikasi ini tidak bisa menyimpan file. Buka di browser atau komputer.');
+    else toast('Gagal mengunduh: '+((e&&e.message)||'coba lagi.'));
+  }finally{btn.disabled=false;btn.textContent=label}
+}
+$('btnPdf').onclick=e=>doExport('pdf',e.currentTarget);
+$('btnPng').onclick=e=>doExport('png',e.currentTarget);
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+
+renderItems();update();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
+})();
+</script>
+
+</body></html>
